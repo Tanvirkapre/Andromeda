@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>2027 consistency tracker</title>
+<meta name="claude:search" content="A dark, photo-led daily habit tracker for 2027 with green checkboxes for Java practice, Japanese study, exercise and sleep. It shows streaks, a weekly score and a year grid, with a top task and short note for each day.">
+<style>
+:root{--bg:#14100d;--card:#221b16;--ink:#f7f1e8;--mute:#bcae9d;--line:#46382b;--g:#24a35a;--a:#e3a352;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(90% 420px at 50% 0,#4a2f1a,transparent),var(--bg);color:var(--ink);font:16px/1.5 Helvetica,Arial,sans-serif;padding:20px}
+main{max-width:640px;margin:auto}p{color:var(--mute);margin:4px 0}
+h1{margin:0;font-size:clamp(3rem,15vw,5.5rem);line-height:.95;letter-spacing:-.05em;text-align:center}
+h1+p{text-align:center}h2{font:700 1.3rem Georgia,serif;margin:28px 0 8px;color:var(--a)}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+#wall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#wall a{border-radius:8px;overflow:hidden}#wall a:first-child{grid-column:1/-1}
+#wall img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+#wall a:target{position:fixed;inset:0;z-index:20;background:#000;border-radius:0}#wall a:target img{object-fit:contain;aspect-ratio:auto}
+blockquote{margin:0;text-align:center;font:700 1.6rem Georgia,serif}
+label.h{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:14px;margin:8px 0;cursor:pointer}
+label.h input{appearance:none;width:28px;height:28px;padding:0;margin:0;flex:none;display:grid;place-content:center}
+label.h input:checked{background:var(--g);border-color:var(--g)}label.h input:checked::after{content:"✓";color:#fff;font-weight:700}
+label.h:has(:checked){border-color:var(--g)}
+.stats{display:flex;gap:28px;flex-wrap:wrap}.stats b{display:block;font:700 2.2rem Georgia,serif;color:var(--a)}
+#year{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding:4px 0}
+#year button{padding:0;border:0;border-radius:2px;background:var(--line)}#year button.sel{outline:2px solid var(--ink)}
+#brain{width:100%;display:block}#brain path{fill:#2b1f1a;stroke:var(--a);stroke-width:3}
+#brain line{stroke:var(--a);opacity:.6}#brain circle{fill:#ffd9a0;animation:pulse 2s infinite}
+#reality{border:2px solid #e0533d;background:#35160f;border-radius:8px;padding:14px;margin-top:12px;animation:shake .5s}
+#wall a{animation:rise .7s both}#wall a:nth-child(2){animation-delay:.15s}#wall a:nth-child(3){animation-delay:.3s}
+#wall a:target{animation:none}
+#lesson:not([hidden]){animation:rise .5s}
+label.h{transition:transform .2s,border-color .3s}label.h:active{transform:scale(.97)}label.h input:checked{animation:pop .4s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes pop{50%{transform:scale(1.35)}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sc{transition:opacity .6s,translate .6s,scale .6s}.sc.off{opacity:0;translate:0 40px;scale:.96}
+@media(prefers-reduced-motion:reduce){.sc.off{opacity:1;translate:none;scale:none}}
+</style></head><body><main>
+<h1>andromeda</h1><p id="status">Loading your days…</p>
+<div id="wall"><a href="#m1" id="m1"><img src="m1.jpg" alt="Motivation picture 1"></a><a href="#m2" id="m2"><img src="m2.jpg" alt="Motivation picture 2"></a><a href="#m3" id="m3"><img src="m3.jpg" alt="Motivation picture 3"></a></div>
+<blockquote>Show up. Do the work. Win the day.</blockquote>
+<h2><label for="date">Day</label></h2><input type="date" id="date" min="2027-01-01" max="2027-12-31">
+<div id="habits"></div><div id="lesson" role="status" hidden style="border-left:4px solid var(--a);background:var(--card);padding:14px;border-radius:6px"></div>
+<div id="reality" role="status" hidden></div>
+<h2>Your growing brain</h2><svg id="brain" viewBox="0 0 400 260" role="img" aria-label="Brain that gains connections as you complete tasks"><path d="M200 30C150 5 80 25 65 70C25 85 20 150 60 175C60 220 120 240 165 220C180 235 220 235 235 220C280 240 340 220 340 175C380 150 375 85 335 70C320 25 250 5 200 30Z"/></svg><p id="level"></p>
+<h2>Your schedule and voice</h2><div id="plan"></div><p><label>Morning briefing time <input type="time" id="wake"></label></p><p><label>Girl’s voice <select id="pick" style="font:inherit;width:100%;padding:10px;background:var(--card);color:var(--ink)"></select></label></p><button id="say" style="font:inherit;font-weight:700;width:100%;padding:12px;border:0;border-radius:8px;background:var(--a);color:#14100d">Play today’s briefing</button><p id="voice">The voice can speak at your time only while this page stays open and your screen is on.</p>
+<h2>Talk to Andromeda</h2><p>To speak to her, tap the box, then tap the microphone on your phone’s keyboard.</p>
+<p><button id="talk" style="font:700 1.2rem Georgia,serif;width:100%;padding:18px;border:2px solid var(--a);border-radius:99px;background:var(--card);color:var(--ink)">🎙 Talk to Andromeda</button></p><p id="heard" role="status"></p>
+<div id="chat" aria-live="polite" style="max-height:320px;overflow-y:auto"></div>
+<input type="text" id="msg" maxlength="500" aria-label="Message to Andromeda" placeholder="Tell her how today is going">
+<p><button id="send" style="font:inherit;font-weight:700;width:100%;padding:12px;border:0;border-radius:8px;background:var(--a);color:#14100d">Send to Andromeda</button></p>
+<div id="live" style="text-align:center;margin:16px 0"><h2>Your life, running</h2>
+<svg viewBox="0 0 200 260" style="width:min(220px,70vw)" role="img" aria-label="Hourglass showing your life against an average of 72 years">
+<defs><clipPath id="ct"><path d="M30 20H170C170 80 106 110 102 130H98C94 110 30 80 30 20Z"/></clipPath><clipPath id="cb"><path d="M98 130H102C106 150 170 180 170 240H30C30 180 94 150 98 130Z"/></clipPath></defs>
+<g fill="#e3a352"><rect id="st" x="0" width="200" clip-path="url(#ct)"/><rect id="sb" x="0" width="200" clip-path="url(#cb)"/><rect id="fall" x="99" y="128" width="2" height="112"/></g>
+<path d="M20 20H180M20 240H180M30 20C30 80 94 110 98 130C94 150 30 180 30 240M170 20C170 80 106 110 102 130C106 150 170 180 170 240" fill="none" stroke="#f7f1e8" stroke-width="4" stroke-linecap="round"/></svg>
+<p>Seconds left, compared with an average life</p><p id="secs" style="font:700 2rem Georgia,serif;color:var(--a);font-variant-numeric:tabular-nums"></p><p id="share"></p></div>
+<div hidden><audio id="s1" src="s1.mp4" preload="none"></audio><audio id="s2" src="s2.mp4" preload="none"></audio><audio id="s3" src="s3.mp4" preload="none"></audio><audio id="s4" src="s4.mp4" preload="none"></audio><audio id="s5" src="s5.mp4" preload="none"></audio></div>
+<h2>Java question of the day</h2><p id="q" style="background:var(--card);color:var(--ink);padding:14px;border-radius:8px"></p>
+<h2>Your time</h2><p><label>Your target<input type="text" id="goal" maxlength="100" placeholder="Master Java recursion"></label></p><p><label>Target date<input type="date" id="by"></label></p><p><label>Your birth date<input type="date" id="born"></label></p>
+<p>Target time used</p><progress id="gp" max="1" style="width:100%"></progress><p id="gt"></p><p>Life compared with an average of 72 years</p><progress id="lp" max="72" style="width:100%"></progress><p id="lt"></p>
+<h2>Today’s top task</h2><input type="text" id="task" maxlength="200" aria-label="Top task" placeholder="One thing you must finish">
+<h2>What did you learn?</h2><input type="text" id="note" maxlength="500" aria-label="Note" placeholder="A Java idea, a Japanese word, or what stopped you">
+<h2>Your record</h2><div class="stats"><div><b id="cur">0</b>current streak</div><div><b id="best">0</b>best streak</div><div><b id="week">0%</b>last 7 days</div></div>
+<p>A streak day needs both Java and Japanese. Never miss twice.</p>
+<h2>Your year</h2><div id="year"></div><p>Greener squares mean more habits done. Tap a square to open that day.</p>
+</main><script>
+const H=[["java","Java: solve 2 problems (1 on a busy day)"],["jp","日本語: study Japanese for 20 minutes"],["ex","Exercise or walk"],["sl","Sleep on time"]];
+const $=i=>document.getElementById(i),iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const days=[];for(let d=new Date(2027,0,1);d.getFullYear()===2027;d.setDate(d.getDate()+1))days.push(iso(d));
+const now=iso(new Date()),last=now<days[0]?days[0]:now>days[364]?days[364]:now;
+let data={},sel=last,col=null,ready=false,chain=Promise.resolve(),timer;
+$("date").max=last;$("date").value=sel;
+H.forEach(([k,t])=>{const l=document.createElement("label");l.className="h";const c=document.createElement("input");c.type="checkbox";c.id=k;c.onchange=()=>change(k,c.checked);l.append(c,t);$("habits").append(l)});
+days.forEach(d=>{const b=document.createElement("button");b.id="d"+d;b.title=d;b.setAttribute("aria-label",d);b.disabled=d>last;b.onclick=()=>pick(d);$("year").append(b)});
+for(let i=0;i<4;i++){const s=document.createElement("span");$("year").prepend(s)}
+function render(){const r=data[sel]||{};H.forEach(([k])=>{$(k).checked=!!r[k];$(k).disabled=!ready});
+["task","note"].forEach(k=>{if(document.activeElement!==$(k))$(k).value=r[k]||"";$(k).disabled=!ready});
+let run=0,best=0,cur=0;const end=days.indexOf(last);
+days.slice(0,end+1).forEach((d,i)=>{const x=data[d]||{};if(x.java&&x.jp){run++;best=Math.max(best,run);cur=run}else{run=0;if(i<end)cur=0}});
+const w=days.slice(Math.max(0,end-6),end+1);
+$("cur").textContent=cur;$("best").textContent=best;
+$("week").textContent=Math.round(100*w.reduce((s,d)=>s+H.filter(([k])=>data[d]?.[k]).length,0)/(w.length*4))+"%";
+days.forEach(d=>{const n=H.filter(([k])=>data[d]?.[k]).length,b=$("d"+d);b.style.background=n?`color-mix(in srgb,var(--g) ${n*25}%,var(--line))`:"";b.classList.toggle("sel",d===sel)});lesson();brain();reality();plan();clock()}
+function plan(){const s=data.settings||{},box=$("plan");H.forEach(([k,t],i)=>{if(!$("name"+k)){const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin:8px 0";[["name","text"],["time","time"]].forEach(([p,type])=>{const f=document.createElement("input");f.type=type;f.id=p+k;f.setAttribute("aria-label",p+" of task "+(i+1));if(p==="time")f.style.width="9em";f.onchange=()=>{data.settings={...data.settings,[p+k]:f.value};save("settings");render()};row.append(f)});box.append(row)}
+["name","time"].forEach(p=>{const f=$(p+k);f.disabled=!ready;if(document.activeElement!==f)f.value=s[p+k]||(p==="name"?t:"")});$(k).parentNode.lastChild.textContent=(s["name"+k]||t)+(s["time"+k]?" ("+s["time"+k]+")":"")});
+$("wake").disabled=!ready;if(document.activeElement!==$("wake"))$("wake").value=s.wake||"";$("wake").onchange=()=>{data.settings={...data.settings,wake:$("wake").value};save("settings")}}
+function brain(){const total=days.reduce((s,d)=>s+H.filter(([k])=>data[d]?.[k]).length,0),svg=$("brain"),want=Math.min(total,160),at=i=>{const q=Math.sqrt(((i*67)%160+.5)/160),a=i*2.39996;return[200+Math.cos(a)*q*130,128+Math.sin(a)*q*78]},make=(t,o)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in o)e.setAttribute(k,o[k]);e.classList.add("n");return e};
+if(svg.dataset.n!=want){svg.dataset.n=want;svg.querySelectorAll(".n").forEach(e=>e.remove());for(let i=0;i<want;i++){const[x,y]=at(i);if(i){const[px,py]=at(Math.max(0,i-5));svg.append(make("line",{x1:px,y1:py,x2:x,y2:y}))}svg.append(make("circle",{cx:x,cy:y,r:4}))}}
+$("level").textContent=total+" tasks done. "+(total<20?"Stage 1: waking up.":total<80?"Stage 2: making connections.":total<160?"Stage 3: getting sharp.":"Stage 4: fully wired.")}
+function reality(){const box=$("reality"),end=days.indexOf(last),past=days.slice(0,end),count=d=>H.filter(([k])=>data[d]?.[k]).length,missed=past.filter(d=>count(d)<4).length,y=past[past.length-1];box.hidden=!ready||now<days[0]||!y||count(y)===4;if(box.hidden)return;box.textContent="Reality check: yesterday you did "+count(y)+" of 4. You promised yourself all four. Days not fully done this year: "+missed+". The people on your wall would not get there by waiting for tomorrow. Do the Java task now, even just 1 problem."}
+const L=[["Tony Stark","Build the first rough version. His first suit was made in a cave.","Write one solution today, even a clumsy one, then improve it."],["Harvey Specter","Preparation comes before confidence.","Revise yesterday’s problem before starting a new one."],["Tony Stark","A failed test is information.","When code breaks, read the error and change one thing."],["Harvey Specter","Do what you said you would do.","Decide tomorrow’s study time now and keep it."],["Tony Stark","Stay curious and keep upgrading.","Learn one new Japanese word and use it in a sentence."],["Harvey Specter","Look for another option when you feel stuck.","Draw the problem on paper or try a smaller input."],["Tony Stark","Skill is yours even without the suit.","Solve one problem without looking anything up."]];
+function lesson(){const n=H.filter(([k])=>data[sel]?.[k]).length,box=$("lesson");box.hidden=!n;if(!n)return;const [who,idea,act]=L[days.indexOf(sel)%L.length],h=document.createElement("b"),a=document.createElement("p"),b=document.createElement("p");h.textContent=n===4?"All done. That is how you win.":n+" of 4 done. Keep going.";a.textContent="Lesson from "+who+": "+idea;b.textContent="Try it: "+act;box.replaceChildren(h,a,b)}
+const Q=["Print n down to 1.","Print 1 up to n.","Find the sum of 1 to n.","Find n factorial.","Find x raised to n.","Count the digits of a number.","Sum the digits of a number.","Reverse a string.","Check whether a string is a palindrome.","Sum an array.","Find the maximum in an array.","Check whether an array is sorted.","Find the nth Fibonacci number.","Count the ways to climb n stairs taking 1 or 2 steps.","Find the GCD of two numbers.","Do binary search.","Print a number in binary.","Print all subsets of a string.","Print all permutations of a string.","Solve Tower of Hanoi."];
+function clock(){const s=data.settings||{},t=new Date(iso(new Date())),day=86400000,i=Math.max(0,Math.round((t-new Date(days[0]))/day));$("q").textContent=Q[i%Q.length]+" Use recursion and write the base case first.";
+["goal","by","born"].forEach(k=>{const f=$(k);f.disabled=!ready;if(document.activeElement!==f)f.value=s[k]||(k==="by"?days[364]:"");f.onchange=()=>{data.settings={...data.settings,[k]:f.value};save("settings");clock()}});
+const from=new Date(days[0]),to=new Date(s.by||days[364]),total=Math.max(1,(to-from)/day+1),used=Math.min(total,Math.max(0,(t-from)/day));$("gp").value=used/total;$("gt").textContent=used+" days passed since 1 January 2027, "+Math.max(0,Math.round((to-t)/day))+" days left until your target date.";
+const age=s.born?(t-new Date(s.born))/day/365.25:20;$("lp").value=Math.min(72,age);$("lt").textContent=(s.born?"":"Assuming you are 20: ")+"about "+age.toFixed(1)+" years lived, about "+Math.max(0,72-age).toFixed(1)+" left on this average. It is a population figure, not a prediction about you."}
+function save(d){const v={...data[d]};chain=chain.then(async()=>{try{if(col)await col.doc(d).set(v);else localStorage.setItem("t27",JSON.stringify(data));$("status").textContent="Saved."}catch(e){$("status").textContent="Could not save. Check your connection and tick again."}})}
+function change(k,v){data[sel]={...data[sel],[k]:v};save(sel);render()}
+["task","note"].forEach(k=>$(k).oninput=()=>{const d=sel;data[d]={...data[d],[k]:$(k).value};clearTimeout(timer);timer=setTimeout(()=>save(d),800)});
+document.addEventListener("click",e=>{if(location.hash.startsWith("#m")&&e.target.closest("#wall a:target")){e.preventDefault();location.hash="close"}});
+function pick(d){if(!d||d<days[0]||d>last)return;if(document.activeElement.type==="text")document.activeElement.blur();if(timer){clearTimeout(timer);save(sel);timer=0}sel=d;$("date").value=d;render()}
+$("date").onchange=e=>pick(e.target.value);
+const hello=()=>now<days[0]?"Starts Friday, 1 January. You can try ticking that day now.":"Tick what you finished.";
+function local(){try{data=JSON.parse(localStorage.getItem("t27"))||{}}catch(e){}ready=true;$("status").textContent="Saving on this device only. "+hello();render()}
+render();
+(async()=>{const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user"),id=user&&await user.id();
+if(!id)return local();col=db.collection("data/users/"+id);
+const wait=setTimeout(()=>$("status").textContent="Still loading. Check your connection.",10000);
+col.onSnapshot(s=>{if(!ready&&s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(wait);s.docs.forEach(x=>{if(x.id!==sel||!ready)data[x.id]={...x.data()}});if(!ready)$("status").textContent=hello();ready=true;render()},()=>{clearTimeout(wait);$("status").textContent="Could not load your days. Reopen the page to try again."})})();
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)),{rootMargin:"0px 0px -40px 0px"});document.querySelectorAll("main>h2,main>blockquote,main>input,#habits>label,#wall>a,#brain,.stats,#year").forEach(e=>{e.classList.add("sc");io.observe(e)})}
+function speak(){if(!window.speechSynthesis){$("voice").textContent="This browser cannot speak. Try another browser.";return}const s=data.settings||{},d=iso(new Date()),r=data[d]||{};const left=H.filter(([k])=>!r[k]).map(([k,t])=>(s["name"+k]||t)+(s["time"+k]?", at "+s["time"+k]:""));const u=new SpeechSynthesisUtterance("Good day. "+(left.length?"Today's remaining tasks are: "+left.join(". "):"All your tasks are done. Well done.")+(r.task?". Your top task is: "+r.task:""));const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.name===$("pick").value)||vs.find(v=>girl.test(v.name));if(v)u.voice=v;u.pitch=v&&girl.test(v.name)?1.1:1.4;speechSynthesis.cancel();speechSynthesis.speak(u)}
+const girl=/female|zira|samantha|heera|veena|neerja|swara|kalpana|karen|moira|tessa|victoria|susan|hazel|jenny|aria|sonia/i;
+function voices(){if(!window.speechSynthesis)return;const all=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),list=all.sort((a,b)=>girl.test(b.name)-girl.test(a.name)),keep=$("pick").value;let saved="";try{saved=localStorage.getItem("voice")||""}catch(e){}$("pick").replaceChildren(...list.map(v=>new Option(v.name,v.name)));const want=keep||saved;if(list.some(v=>v.name===want))$("pick").value=want}
+voices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;$("pick").onchange=()=>{try{localStorage.setItem("voice",$("pick").value)}catch(e){}speak()};
+$("say").onclick=speak;let spoken="";setInterval(()=>{const n=new Date(),t=n.toTimeString().slice(0,5);if(ready&&data.settings?.wake===t&&spoken!==iso(n)){spoken=iso(n);speak()}},15000);
+const talk=[];let busy=false;
+function bubble(who,text){const p=document.createElement("p");p.textContent=who+": "+text;p.style.cssText="background:var(--card);border-radius:8px;padding:10px;color:var(--ink)";$("chat").append(p);$("chat").scrollTop=1e6;return p}
+function aloud(text){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices(),v=vs.find(v=>v.name===$("pick").value)||vs.find(v=>girl.test(v.name));if(v)u.voice=v;u.pitch=v&&girl.test(v.name)?1.1:1.4;speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function send(){const q=$("msg").value.trim();if(!q||busy||!ready)return;busy=true;$("msg").value="";bubble("You",q);const out=bubble("Andromeda","Thinking…");
+if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+const d=iso(new Date()),r=data[d]||{},s=data.settings||{},started=d>=days[0],past=days.filter(x=>x<d).slice(-7);
+const facts="Time now "+new Date().toTimeString().slice(0,5)+". Scheduled times: "+H.map(([k,t])=>(s["name"+k]||t)+" at "+(s["time"+k]||"no time set")).join("; ")+". Today "+d+(started?"":" (the 2027 challenge has not started yet, so nothing is missed)")+". Tasks: "+H.map(([k,t])=>(s["name"+k]||t)+" = "+(r[k]?"done":"not done")).join("; ")+". Top task: "+(r.task||"none")+". Recent days, tasks done out of 4: "+(past.map(x=>x+": "+H.filter(([k])=>data[x]?.[k]).length).join(", ")||"none yet");
+const rules="You are Andromeda, a very strict, demanding female coach who is an AI. The user studies Java and Japanese. Talk naturally in simple English, at most 60 words, no emoji or lists, since your reply is read aloud. You may chat about other things. If tasks were skipped or done carelessly, give no sympathy for excuses and no praise. When tasks are pending, tell them that if they want to be like Harvey Specter and Iron Man they have to do the bloody work, in fresh wording each time. Be blunt, sharp-tongued and sarcastic about excuses. When a task is pending, also say how to practise it, as concrete steps. For Java recursion: write the base case and recursive step in words, code it, trace a small input, then test; go from sum to factorial, reverse string, Fibonacci. For Japanese: recall yesterday's words from memory, learn a few new ones, say a sentence aloud with each. Adapt for other tasks. For how-to replies you may use up to 90 words. Be cold, direct and challenging: state the exact numbers, remind them what they promised and who they want to become, and demand one specific task with a time limit, then a report back. Ask for proof of quality, such as explaining the base case they wrote. Praise only finished work, briefly. Never insult them or attack their worth. You may use mild swear words such as damn or hell for emphasis, aimed at the excuse or the unfinished work, never as a name for the user. If they sound ill, exhausted or deeply upset, drop the pressure, be gentle and suggest talking to someone they trust or a professional. If they mention self-harm, give support and urge them to contact emergency services or a crisis line now. Facts: ";
+const left=H.filter(([k])=>!r[k]).map(([k,t])=>s["name"+k]||t),low=q.toLowerCase();
+const reply=lifeLine()+(/how|practi/.test(low)?"For Java, write the base case and recursive step, code it, trace a small input, then test it. For Japanese, recall yesterday's words, learn a few new ones and say a sentence with each.":/sick|ill|sad|tired|stress/.test(low)?"Then go easy. Rest, talk to someone you trust, and see a doctor if you feel unwell.":!left.length?"All four done. Good. Do it again tomorrow.":"Still pending: "+left.join(". ")+". Drop the damn excuses. Pick one and give it twenty minutes now.");
+out.textContent="Andromeda: "+reply;aloud(reply);busy=false}
+$("send").onclick=send;$("msg").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)send()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const blocked="I cannot use the microphone here. Tap the message box and use your keyboard’s microphone instead.";
+$("talk").onclick=()=>{if(rec){rec.stop();return}if(!SR){$("heard").textContent=blocked;return}if(!ready||busy)return;
+if(window.speechSynthesis)speechSynthesis.cancel();
+try{rec=new SR();rec.lang="en-IN";rec.onresult=e=>{$("msg").value=e.results[0][0].transcript;$("heard").textContent="";send()};
+rec.onerror=e=>{$("heard").textContent=e.error==="no-speech"?"I did not hear anything. Tap and try again.":blocked};
+rec.onend=()=>{rec=null;$("talk").textContent="🎙 Talk to Andromeda"};rec.start();$("talk").textContent="Listening… tap to stop";$("heard").textContent=""}catch(e){rec=null;$("heard").textContent=blocked}};
+const warned=new Set();setInterval(()=>{const n=new Date(),d=iso(n),t=n.toTimeString().slice(0,5),s=data.settings||{};if(!ready||busy||rec||d<days[0]||d>days[364])return;const late=H.filter(([k])=>s["time"+k]&&s["time"+k]<t&&!data[d]?.[k]&&!warned.has(d+k));if(!late.length)return;late.forEach(([k])=>warned.add(d+k));const line=lifeLine()+"You are off your timetable. "+late.map(([k,x])=>(s["name"+k]||x)+" was due at "+s["time"+k]).join(". ")+". No damn excuses. Harvey Specter and Iron Man are your standard, so do the bloody work now, then tick it.";bubble("Andromeda",line);aloud(line)},20000);
+let hourly=Date.now();setInterval(()=>{if(Date.now()-hourly<3600000||!ready||busy||rec)return;const n=new Date(),d=iso(n),h=n.getHours(),s=data.settings||{};if(d<days[0]||d>days[364]||h<6||h>=22)return;hourly=Date.now();const left=H.filter(([k])=>!data[d]?.[k]).map(([k,x])=>s["name"+k]||x);if(!left.length)return;const ask=["Why is it not done yet? Give me the real reason.","What were you doing this past hour?","What is stopping you, and what will you remove from your way?","Which one will you start now, and when will you finish?"];const line=lifeLine()+"Hourly check. Still not done: "+left.join(". ")+". "+ask[h%ask.length]+" You want to be like Harvey Specter and Iron Man? Then do the bloody work.";talk.push({role:"user",content:"Check on me."},{role:"assistant",content:line});bubble("Andromeda",line);aloud(line)},30000);
+function lifeLine(){const b=data.settings?.born,n=new Date(),born=b?new Date(b):new Date(n.getFullYear()-20,n.getMonth(),n.getDate()),left=Math.max(0,72-(n-born)/(365.25*86400000)),y=Math.floor(left),d=Math.floor((left-y)*365.25);return "Against an average life, you have about "+y+" years and "+d+" days left. "}
+function tick(){const b=data.settings?.born,now=new Date(),born=b?new Date(b):new Date(now.getFullYear()-20,now.getMonth(),now.getDate()),total=72*365.25*86400,lived=Math.max(0,(now-born)/1000),f=Math.min(1,lived/total);
+$("secs").textContent=Math.max(0,Math.floor(total-lived)).toLocaleString("en-IN");
+const top=20+110*f;$("st").setAttribute("y",top);$("st").setAttribute("height",130-top);$("sb").setAttribute("y",240-110*f);$("sb").setAttribute("height",110*f);
+$("share").textContent=(b?"":"Assuming you are 20. Add your birth date below. ")+(f*100).toFixed(1)+"% has passed. What will you do with today?"}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!still)$("fall").animate?.([{opacity:1,transform:"translateY(0)"},{opacity:.3,transform:"translateY(6px)"}],{duration:500,iterations:Infinity});
+tick();setInterval(tick,1000);
+const songs=[...document.querySelectorAll("audio")],hush=()=>songs.forEach(a=>a.pause());
+songs.forEach(a=>a.onplay=()=>songs.forEach(o=>{if(o!==a)o.pause()}));
+$("habits").addEventListener("change",()=>{const r=data[sel]||{};if(H.every(([k])=>r[k])){hush();$("s4").play().catch(()=>{})}});
+$("talk").addEventListener("click",hush);if(window.speechSynthesis){const say=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=u=>{if(u.text){const level=v=>songs.forEach(x=>x.volume=v);level(.08);const back=()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)level(.4)};u.onend=u.onerror=()=>setTimeout(back,300)}say(u)}}catch(e){}}
+let current=null,queue=[],resume=false;
+const mb=document.createElement("button");mb.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;padding:12px 16px;border:0;border-radius:99px;background:var(--a);color:#14100d;font:700 14px sans-serif";mb.textContent="\u266b Play music";document.body.append(mb);
+function shuffle(){if(!queue.length){queue=[...songs].sort(()=>Math.random()-.5);if(queue[0]===current)queue.push(queue.shift())}current=queue.shift();current.currentTime=0;current.volume=.4;return current.play()}
+songs.forEach(a=>{a.addEventListener("play",()=>{current=a;mb.textContent="\u275a\u275a Pause music"});a.addEventListener("pause",()=>{if(songs.every(o=>o.paused))mb.textContent="\u266b Play music"});a.addEventListener("ended",()=>shuffle().catch(()=>{}))});
+mb.onclick=()=>{resume=false;if(songs.some(a=>!a.paused))hush();else(current?current.play():shuffle()).catch(()=>{})};
+const first=e=>{removeEventListener("click",first);if(!e.target.closest("button,audio,label")&&songs.every(a=>a.paused))shuffle().catch(()=>{})};
+shuffle().catch(()=>addEventListener("click",first));
+</script></body></html>
